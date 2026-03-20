@@ -8,12 +8,11 @@ from langchain_community.document_loaders import TextLoader
 from langchain_community.vectorstores import DocArrayInMemorySearch
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-from langchain_openai.chat_models import ChatOpenAI
-from langchain_openai.embeddings import OpenAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 
 load_dotenv()
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 YOUTUBE_VIDEO = "https://www.youtube.com/watch?v=cdiD-9MMpb0"
 TRANSCRIPTION_FILE = "transcription.txt"
@@ -101,8 +100,10 @@ def main():
     print(f"Loaded {len(documents)} document chunks")
 
     # --- Model & embeddings ---
-    model = ChatOpenAI(openai_api_key=OPENAI_API_KEY, model="gpt-3.5-turbo")
-    embeddings = OpenAIEmbeddings()
+    model = ChatGoogleGenerativeAI(model="gemini-2.0-flash", google_api_key=GOOGLE_API_KEY)
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="models/text-embedding-004", google_api_key=GOOGLE_API_KEY
+    )
     prompt = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
 
     # --- In-memory vector store (DocArray) ---
