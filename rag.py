@@ -106,7 +106,26 @@ def main():
     prompt = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
 
     # --- In-memory vector store (DocArray) ---
+    # from_documents() internally does the following:
+    #   1. extracts raw text from each document chunk
+    #      texts = [doc.page_content for doc in documents]
+    #   2. calls embeddings.embed_documents(texts)
+    #      → sends texts to OpenAI's text-embedding-ada-002 API
+    #      → returns a list of float vectors (each 1536-dimensional)
+    #   3. stores (text, vector) pairs in RAM
+    # You could do this manually:
+    #   texts = [doc.page_content for doc in documents]
+    #   vectors = embeddings.embed_documents(texts)   # actual API call
+    #   vectorstore = DocArrayInMemorySearch.from_texts(texts, embeddings)
+
+    # documents (chunks)
+    # └─► from_documents(documents, embeddings)
+    #         └─► embeddings.embed_documents(texts)  ← hidden API call
+    #                 └─► OpenAI API returns vectors
+    #                         └─► stored in RAM as vectorstore
+
     vectorstore = DocArrayInMemorySearch.from_documents(documents, embeddings)
+    print(f"vectorstore {vectorstore.as_retriever()}")
     chain = build_chain(vectorstore.as_retriever(), model, prompt)
 
     questions = [
